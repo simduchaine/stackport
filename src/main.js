@@ -4,6 +4,9 @@ const os = require('os')
 const pty = require('node-pty')
 const { SshSession } = require('./backend/ssh-handler')
 const Security = require('./backend/security')
+const { VncProxy } = require('./backend/vnc-proxy')
+
+const vncProxy = new VncProxy();
 
 let store;
 
@@ -301,6 +304,34 @@ ipcMain.handle('vault-get-decrypted', async (event, id) => {
     }
 
     return decrypted
+})
+
+// VNC Proxy Handlers
+ipcMain.handle('vnc-connect', async (event, { sessionId, vncHost, vncPort }) => {
+    const session = ptys[sessionId];
+    let sshClient = null;
+
+    // If the session is an SSH session, use its underlying ssh2 client for tunneling
+    if (session && session instanceof SshSession && session.connected) {
+        sshClient = session.conn;
+    }
+
+    try {
+        const result = await vncProxy.start(sessionId, {
+            vncHost: vncHost || 'localhost',
+            vncPort: vncPort || 5900,
+            sshClient
+        });
+        return { success: true, ...result };
+    } catch (err) {
+        console.error('[Main] VNC proxy start failed:', err);
+        return { success: false, error: err.message };
+    }
+})
+
+ipcMain.handle('vnc-disconnect', async (event, sessionId) => {
+    await vncProxy.stop(sessionId);
+    return { success: true };
 })
 
 // Window Management

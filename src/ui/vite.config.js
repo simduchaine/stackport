@@ -9,10 +9,19 @@ export default defineConfig({
     build: {
         outDir: '../../out/renderer',
         emptyOutDir: true,
+        target: 'esnext',
         rollupOptions: {
             input: {
                 index: path.resolve(__dirname, 'index.html')
             }
+        }
+    },
+    esbuild: {
+        target: 'esnext'
+    },
+    optimizeDeps: {
+        esbuildOptions: {
+            target: 'esnext'
         }
     }
 })

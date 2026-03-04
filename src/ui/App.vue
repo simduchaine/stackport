@@ -26,6 +26,7 @@ import {
 import TerminalContainer from './components/TerminalContainer.vue'
 import SftpBrowser from './components/SftpBrowser.vue'
 import FileEditor from './components/FileEditor.vue'
+import VncViewer from './components/VncViewer.vue'
 import UnlockVault from './components/UnlockVault.vue'
 
 const activeTab = ref('terminal')
@@ -554,6 +555,17 @@ onMounted(async () => {
           <div v-if="activeTab === 'files'" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-blue-500 rounded-r-full"></div>
         </button>
         <button 
+          @click="activeTab = 'vnc'"
+          :class="['p-3 rounded-xl transition-all group relative', 
+            activeTab === 'vnc' 
+              ? (resolvedTheme === 'light' ? 'bg-blue-100 text-blue-700 shadow-sm' : 'bg-blue-600/20 text-blue-500 shadow-lg shadow-blue-500/10') 
+              : (resolvedTheme === 'light' ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800')]"
+          title="Remote Desktop (VNC)"
+        >
+          <Monitor class="w-6 h-6" />
+          <div v-if="activeTab === 'vnc'" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-blue-500 rounded-r-full"></div>
+        </button>
+        <button 
           @click="activeTab = 'snippets'"
           :class="['p-3 rounded-xl transition-all group relative', 
             activeTab === 'snippets' 
@@ -714,6 +726,18 @@ onMounted(async () => {
           
           <div v-if="activeTab === 'files' && (!sessions.find(s => s.active) || sessions.find(s => s.active)?.type !== 'ssh')" class="flex-1 flex items-center justify-center text-slate-600 italic text-sm">
             Active SSH session required for SFTP.
+          </div>
+
+          <!-- VNC Remote Desktop View -->
+          <VncViewer
+            v-if="activeTab === 'vnc' && sessions.find(s => s.active)?.type === 'ssh'"
+            :sessionId="sessions.find(s => s.active)?.id!"
+            :appTheme="resolvedTheme"
+            class="flex-1"
+          />
+          
+          <div v-if="activeTab === 'vnc' && (!sessions.find(s => s.active) || sessions.find(s => s.active)?.type !== 'ssh')" class="flex-1 flex items-center justify-center text-slate-600 italic text-sm">
+            Active SSH session required for VNC Remote Desktop.
           </div>
 
           <!-- Vault View -->

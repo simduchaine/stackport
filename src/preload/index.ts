@@ -35,6 +35,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     settingsSet: (key: string, value: any) => ipcRenderer.invoke('settings-set', { key, value }),
     themeGetSystem: () => ipcRenderer.invoke('theme-get-system'),
 
+    vncConnect: (sessionId: string, vncHost: string, vncPort: number) => ipcRenderer.invoke('vnc-connect', { sessionId, vncHost, vncPort }),
+    vncDisconnect: (sessionId: string) => ipcRenderer.invoke('vnc-disconnect', sessionId),
+
     ptyWrite: (id: string, data: string) => ipcRenderer.send('pty-write', { id, data }),
     ptyResize: (id: string, cols: number, rows: number) => ipcRenderer.send('pty-resize', { id, cols, rows }),
     ptyKill: (id: string) => ipcRenderer.send('pty-kill', id),

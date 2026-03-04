@@ -30,6 +30,8 @@ import_electron.contextBridge.exposeInMainWorld("electronAPI", {
   settingsGet: (key) => import_electron.ipcRenderer.invoke("settings-get", key),
   settingsSet: (key, value) => import_electron.ipcRenderer.invoke("settings-set", { key, value }),
   themeGetSystem: () => import_electron.ipcRenderer.invoke("theme-get-system"),
+  vncConnect: (sessionId, vncHost, vncPort) => import_electron.ipcRenderer.invoke("vnc-connect", { sessionId, vncHost, vncPort }),
+  vncDisconnect: (sessionId) => import_electron.ipcRenderer.invoke("vnc-disconnect", sessionId),
   ptyWrite: (id, data) => import_electron.ipcRenderer.send("pty-write", { id, data }),
   ptyResize: (id, cols, rows) => import_electron.ipcRenderer.send("pty-resize", { id, cols, rows }),
   ptyKill: (id) => import_electron.ipcRenderer.send("pty-kill", id),
